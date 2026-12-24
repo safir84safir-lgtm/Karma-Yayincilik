@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -274,25 +275,26 @@
       const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
       const digits = '23456789';
       const symbols = '@#$%&*+-';
-      const all = letters + digits + symbols;
+      const alnum = letters + digits;
       const pick = (pool) => pool[Math.floor(Math.random() * pool.length)];
       for (let attempt = 0; attempt < 50; attempt++) {
-        const chars = [pick(letters), pick(digits), pick(symbols), pick(letters), pick(digits), pick(all), pick(letters), pick(digits)];
-        for (let i = chars.length - 1; i > 0; i--) {
+        const body = [pick(letters), pick(digits), pick(letters), pick(digits), pick(alnum), pick(letters), pick(digits)];
+        for (let i = body.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
-          const tmp = chars[i]; chars[i] = chars[j]; chars[j] = tmp;
+          const tmp = body[i]; body[i] = body[j]; body[j] = tmp;
         }
-        const code = chars.join('');
+        const code = body.join('') + pick(symbols);
         if (!usedSet || !usedSet.has(code)) {
           if (usedSet) usedSet.add(code);
           return code;
         }
       }
-      return 'X' + Date.now().toString(36).toUpperCase().slice(-7);
+      return 'X' + Date.now().toString(36).toUpperCase().slice(-6) + '#';
     }
     function ensureCustomerCode(c) {
       if (!c) return '';
-      if (!c.guestCode || /^KRM\d+$/i.test(String(c.guestCode).trim())) {
+      const gc = String(c.guestCode || '').trim().toUpperCase();
+      if (!gc || /^KRM\d+$/i.test(gc) || !/^[A-Z0-9]{7}[@#$%&*+\-]$/.test(gc)) {
         const used = new Set((state && Array.isArray(state.customers) ? state.customers : []).map(x => x && x.guestCode).filter(Boolean));
         c.guestCode = generateStrongTeacherCode(used);
       }
@@ -342,20 +344,20 @@
         ],
         currentUserId: 'u1',
         customers: [
-          { id: 'c1', name: 'HATİCE ALMAK AĞAÇKIRAN', school: 'ABDULKADİR GÖĞÜŞ İLKOKULU', className: '1-B', phone: '05529249766', manager: 'ÖZCAN ÇİÇEK', guestCode: '7K#M9P2X' },
-          { id: 'c2', name: 'GÜRSEL URAL', school: 'ABDULKADİR GÖĞÜŞ İLKOKULU', className: '1-C', phone: '05372389249', manager: 'ÖZCAN ÇİÇEK', guestCode: 'Q4$T8N6R' },
-          { id: 'c3', name: 'FATİH TÜRK', school: 'ABDULKADİR GÖĞÜŞ İLKOKULU', className: '1-E', phone: '0543 380 04 45', manager: 'ÖZCAN ÇİÇEK', guestCode: '9W@H5C3V' },
-          { id: 'c4', name: 'ALİ SAYAN', school: 'ABDULKADİR GÖĞÜŞ İLKOKULU', className: '2-A', phone: '05547062379', manager: 'ÖZCAN ÇİÇEK', guestCode: 'B6%Y2F8Z' },
-          { id: 'c5', name: 'FATMA GÖL', school: 'ABDULKADİR GÖĞÜŞ İLKOKULU', className: '2-B', phone: '05075789472', manager: 'ÖZCAN ÇİÇEK', guestCode: '4J+D7S9L' },
-          { id: 'c6', name: 'ÖZLEM BAŞTOSUN', school: 'ABDULKADİR GÖĞÜŞ İLKOKULU', className: '2-C', phone: '05324112233', manager: 'ÖZCAN ÇİÇEK', guestCode: 'M3&R8K5P' },
-          { id: 'c7', name: 'ORUÇ ŞAHİN', school: 'ABDULKADİR GÖĞÜŞ İLKOKULU', className: '2-E', phone: '05419887766', manager: 'ÖZCAN ÇİÇEK', guestCode: '6N*V4G2T' },
-          { id: 'c8', name: 'TAHİR HOMAK', school: 'ABDULKADİR GÖĞÜŞ İLKOKULU', className: '2-F', phone: '05056123344', manager: 'ÖZCAN ÇİÇEK', guestCode: 'H9#B7W3Q' },
-          { id: 'c9', name: 'AKTEPE İDARE', school: 'AKTEPE İLKOKULU', className: 'İDARE', phone: '05331112233', manager: 'ÖZCAN ÇİÇEK', guestCode: '2F$L6M8X' },
-          { id: 'c10', name: 'İBRAHİM ÖZBERK', school: 'YAŞAM İLKOKULU', className: '2-D', phone: '05359012244', manager: 'ÖZCAN ÇİÇEK', guestCode: 'P5@Z9J4D' },
-          { id: 'c11', name: 'FATMA AKIL', school: 'YAŞAM İLKOKULU', className: '4-A', phone: '05428765432', manager: 'ÖZCAN ÇİÇEK', guestCode: '8T%C3N7K' },
-          { id: 'c12', name: 'FATİH YILMAZ', school: 'BÜYÜKPINAR İLKOKULU', className: 'İDARE', phone: '05367778899', manager: 'ÖZCAN ÇİÇEK', guestCode: 'W4+G6R2S' },
-          { id: 'c13', name: 'MERVE HOCA', school: 'GAZİŞEHİR İLKOKULU', className: 'MDR. YRD.', phone: '05553334455', manager: 'ÖZCAN ÇİÇEK', guestCode: '5D&K8B9V' },
-          { id: 'c14', name: 'EŞREF ÖNDER', school: 'DAYI AHMET AĞA İLKOKULU', className: '4-F', phone: '05069811228', manager: 'ÖZCAN ÇİÇEK', guestCode: 'R7*M2H4Y' }
+          { id: 'c1', name: 'HATİCE ALMAK AĞAÇKIRAN', school: 'ABDULKADİR GÖĞÜŞ İLKOKULU', className: '1-B', phone: '05529249766', manager: 'ÖZCAN ÇİÇEK', guestCode: 'K7M9P2X#' },
+          { id: 'c2', name: 'GÜRSEL URAL', school: 'ABDULKADİR GÖĞÜŞ İLKOKULU', className: '1-C', phone: '05372389249', manager: 'ÖZCAN ÇİÇEK', guestCode: 'Q4T8N6R$' },
+          { id: 'c3', name: 'FATİH TÜRK', school: 'ABDULKADİR GÖĞÜŞ İLKOKULU', className: '1-E', phone: '0543 380 04 45', manager: 'ÖZCAN ÇİÇEK', guestCode: 'W9H5C3V@' },
+          { id: 'c4', name: 'ALİ SAYAN', school: 'ABDULKADİR GÖĞÜŞ İLKOKULU', className: '2-A', phone: '05547062379', manager: 'ÖZCAN ÇİÇEK', guestCode: 'B6Y2F8Z%' },
+          { id: 'c5', name: 'FATMA GÖL', school: 'ABDULKADİR GÖĞÜŞ İLKOKULU', className: '2-B', phone: '05075789472', manager: 'ÖZCAN ÇİÇEK', guestCode: 'J4D7S9L+' },
+          { id: 'c6', name: 'ÖZLEM BAŞTOSUN', school: 'ABDULKADİR GÖĞÜŞ İLKOKULU', className: '2-C', phone: '05324112233', manager: 'ÖZCAN ÇİÇEK', guestCode: 'M3R8K5P&' },
+          { id: 'c7', name: 'ORUÇ ŞAHİN', school: 'ABDULKADİR GÖĞÜŞ İLKOKULU', className: '2-E', phone: '05419887766', manager: 'ÖZCAN ÇİÇEK', guestCode: 'N6V4G2T*' },
+          { id: 'c8', name: 'TAHİR HOMAK', school: 'ABDULKADİR GÖĞÜŞ İLKOKULU', className: '2-F', phone: '05056123344', manager: 'ÖZCAN ÇİÇEK', guestCode: 'H9B7W3Q#' },
+          { id: 'c9', name: 'AKTEPE İDARE', school: 'AKTEPE İLKOKULU', className: 'İDARE', phone: '05331112233', manager: 'ÖZCAN ÇİÇEK', guestCode: 'F2L6M8X$' },
+          { id: 'c10', name: 'İBRAHİM ÖZBERK', school: 'YAŞAM İLKOKULU', className: '2-D', phone: '05359012244', manager: 'ÖZCAN ÇİÇEK', guestCode: 'P5Z9J4D@' },
+          { id: 'c11', name: 'FATMA AKIL', school: 'YAŞAM İLKOKULU', className: '4-A', phone: '05428765432', manager: 'ÖZCAN ÇİÇEK', guestCode: 'T8C3N7K%' },
+          { id: 'c12', name: 'FATİH YILMAZ', school: 'BÜYÜKPINAR İLKOKULU', className: 'İDARE', phone: '05367778899', manager: 'ÖZCAN ÇİÇEK', guestCode: 'W4G6R2S+' },
+          { id: 'c13', name: 'MERVE HOCA', school: 'GAZİŞEHİR İLKOKULU', className: 'MDR. YRD.', phone: '05553334455', manager: 'ÖZCAN ÇİÇEK', guestCode: 'D5K8B9V&' },
+          { id: 'c14', name: 'EŞREF ÖNDER', school: 'DAYI AHMET AĞA İLKOKULU', className: '4-F', phone: '05069811228', manager: 'ÖZCAN ÇİÇEK', guestCode: 'R7M2H4Y*' }
         ],
         stocks: [
           { id: 'STK-20260829-7505', name: 'GEÇEN YIL HESAP DEVRİ 2025-2026', publisher: 'DEVİR', barcode: '869000007505', costPrice: 0, salePrice: 0, qty: 100 },
@@ -902,7 +904,7 @@
             parsed.customers = parsed.customers.map(c => {
               if (!c) return c;
               const gc = String(c.guestCode || '').trim();
-              if (!gc || /^KRM\d+$/i.test(gc)) {
+              if (!gc || /^KRM\d+$/i.test(gc) || !/^[A-Z0-9]{7}[@#$%&*+\-]$/i.test(gc)) {
                 return { ...c, guestCode: generateStrongTeacherCode(usedCodes) };
               }
               return c;
@@ -8381,3 +8383,4 @@
   </script>
 </body>
 </html>
+```
