@@ -18,15 +18,16 @@
       --karma-primary: #0b2c6b;
       --karma-accent: #15459e;
     }
-    * { font-family: 'Inter', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    * { font-family: 'Nunito', system-ui, -apple-system, sans-serif; letter-spacing: -0.01em; -webkit-tap-highlight-color: transparent; }
+    button, input, select, textarea { font-family: 'Nunito', system-ui, -apple-system, sans-serif; }
     input, textarea, select { -webkit-user-select: text; user-select: text; }
     body { background-color: #f2f6fc; color: #0b2250; }
     .portal-rounded-font, .portal-rounded-font * {
-      font-family: 'Nunito', 'Poppins', 'Inter', system-ui, -apple-system, sans-serif !important;
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif !important;
       letter-spacing: -0.01em;
     }
     .portal-rounded-font .price-rounded {
-      font-family: 'Poppins', 'Nunito', sans-serif !important;
+      font-family: 'Nunito', sans-serif !important;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
@@ -1853,11 +1854,15 @@
         return;
       }
 
+      const hLogoutBtn = document.getElementById('btn-logout');
       if (guestPortalMode) {
         document.getElementById('header-brand-sub').textContent = 'MİSAFİR PORTALI • KATALOG & SİPARİŞ';
         if (bottomNav) bottomNav.classList.add('hidden');
         if (btnShowcase) btnShowcase.classList.add('hidden');
         if (btnBrand) btnBrand.classList.add('hidden');
+        if (vFab) vFab.classList.add('hidden');
+        if (btnHeaderPng) btnHeaderPng.classList.add('hidden');
+        if (hLogoutBtn) hLogoutBtn.classList.toggle('hidden', !!lockedGuestOnly);
         const hrc = document.getElementById('btn-header-receipt'); if (hrc) hrc.classList.add('hidden');
         main.innerHTML = renderGuestPortal();
         if (window.lucide && typeof lucide.createIcons === 'function') { try { lucide.createIcons(); } catch (e) {} }
@@ -1865,6 +1870,7 @@
         return;
       }
 
+      if (hLogoutBtn) hLogoutBtn.classList.remove('hidden');
       if (catalogAdminMode) {
         document.getElementById('header-brand-sub').textContent = 'KATALOG YÖNETİCİSİ • TAM YETKİLİ';
         if (bottomNav) bottomNav.classList.add('hidden');
@@ -9097,6 +9103,7 @@
     }
 
     let lockedTeacherOnly = false;
+    let lockedGuestOnly = false;
 
     const DEFAULT_WEB_PORTAL_URL = 'https://safir84safir-lgtm.github.io/Karma-Yayincilik/';
     function getGuestPortalUrl() {
@@ -9480,8 +9487,17 @@
       const tpIn = document.getElementById('login-teacher-phone'); if (tpIn) tpIn.value = prefillCust ? (prefillCust.phone || '') : '';
       const tcIn = document.getElementById('login-teacher-code'); if (tcIn) tcIn.value = '';
       const tabBar = document.getElementById('tab-login-admin').parentElement;
-      if (tabBar) tabBar.classList.toggle('hidden', lockedTeacherOnly);
-      switchLoginTab(lockedTeacherOnly ? 'teacher' : defaultTab);
+      const isLockedPortal = lockedTeacherOnly || lockedGuestOnly;
+      if (tabBar) tabBar.classList.toggle('hidden', isLockedPortal);
+      const tAdm = document.getElementById('tab-login-admin');
+      const tCat = document.getElementById('tab-login-catalog');
+      const tTea = document.getElementById('tab-login-teacher');
+      const tGue = document.getElementById('tab-login-guest');
+      if (tAdm) tAdm.classList.toggle('hidden', isLockedPortal);
+      if (tCat) tCat.classList.toggle('hidden', isLockedPortal);
+      if (tTea) tTea.classList.toggle('hidden', lockedGuestOnly);
+      if (tGue) tGue.classList.toggle('hidden', lockedTeacherOnly);
+      switchLoginTab(lockedTeacherOnly ? 'teacher' : (lockedGuestOnly ? 'guest' : defaultTab));
       document.getElementById('login-overlay').classList.remove('hidden');
       document.getElementById('login-overlay').classList.add('flex');
     }
@@ -9524,7 +9540,29 @@
     document.getElementById('btn-theme-toggle').onclick = () => { state.settings.darkMode = !state.settings.darkMode; saveState(); render(); };
     document.getElementById('btn-open-brand').onclick = openBrandDesignModal;
     document.getElementById('btn-open-showcase').onclick = openShowcaseModal;
-    document.getElementById('btn-logout').onclick = () => { const prevTab = teacherCustomerId ? 'teacher' : (catalogAdminMode ? 'catalog' : (guestPortalMode ? 'guest' : 'admin')); const locked = !!teacherCustomerId; catalogAdminMode = false; guestPortalMode = false; openLoginScreen(prevTab, locked); };
+    document.getElementById('btn-logout').onclick = () => {
+      if (teacherCustomerId) {
+        setTeacherSession(null);
+        catalogAdminMode = false;
+        guestPortalMode = false;
+        openLoginScreen('teacher', true);
+        return;
+      }
+      if (guestPortalMode) {
+        if (lockedGuestOnly) {
+          guestTab = 'katalog';
+          render();
+          return;
+        }
+        guestPortalMode = false;
+        openLoginScreen('guest', false);
+        return;
+      }
+      catalogAdminMode = false;
+      guestPortalMode = false;
+      lockedGuestOnly = false;
+      openLoginScreen('admin', false);
+    };
 
     document.getElementById('tab-login-admin').onclick = () => switchLoginTab('admin');
     const btlp = document.getElementById('btn-toggle-login-pin');
@@ -10313,6 +10351,7 @@
       if (portalParam === 'misafir' || hashStr.includes('misafir') || hashStr.includes('guest')) {
         setTeacherSession(null);
         catalogAdminMode = false;
+        lockedGuestOnly = true;
         guestPortalMode = true;
         guestTab = 'katalog';
         document.getElementById('login-overlay').classList.add('hidden');
